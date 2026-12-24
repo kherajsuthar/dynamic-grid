@@ -1,0 +1,165 @@
+/* @kherajsuthar/dynamic-grid - Pure structural grid layout styles (zero UI opinions) */
+.dg-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dg-row-gap, 16px);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dg-row-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 10px;
+  transition: outline-color 150ms ease, background-color 150ms ease;
+}
+
+.dg-row {
+  display: grid;
+  grid-template-columns: repeat(var(--dg-cols, 12), minmax(0, 1fr));
+  gap: var(--dg-gap, 16px);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dg-col {
+  grid-column: span var(--dg-span, 12) / span var(--dg-span, 12);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.dg-col-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dg-col-content > * {
+  flex: 1;
+}
+
+/* Responsive breakpoints */
+@media (max-width: 1024px) {
+  .dg-col {
+    grid-column: span var(--dg-md-span, var(--dg-span, 12)) /
+      span var(--dg-md-span, var(--dg-span, 12));
+  }
+}
+
+@media (max-width: 640px) {
+  .dg-col {
+    grid-column: span var(--dg-sm-span, 12) / span var(--dg-sm-span, 12);
+  }
+}
+
+/* Minimal structural edit affordances (only rendered when editable={true}) */
+.dg-editable .dg-row-wrapper {
+  padding: 6px;
+  outline: 1px dashed var(--zc-border, #cbd5e1);
+}
+
+.dg-editable .dg-col {
+  cursor: grab;
+  border-radius: 10px;
+  transition: transform 150ms ease, opacity 150ms ease, outline-color 150ms ease;
+}
+
+.dg-editable .dg-col:active {
+  cursor: grabbing;
+}
+
+.dg-col-dragging {
+  opacity: 0.45;
+}
+
+.dg-col-drop-target {
+  outline: 2px dashed var(--zc-primary, #4f46e5) !important;
+  outline-offset: 2px;
+}
+
+.dg-row-drop-target,
+.dg-row-col-drop-target {
+  outline: 2px dashed var(--zc-primary, #4f46e5) !important;
+}
+
+.dg-row-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: grab;
+  user-select: none;
+  background: var(--zc-surface-muted, #f1f5f9);
+  color: var(--zc-fg-muted, #475569);
+  border: 1px solid var(--zc-border, #e2e8f0);
+}
+
+.dg-row-bar:active {
+  cursor: grabbing;
+}
+
+.dg-col-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  font-size: 11px;
+  background: var(--zc-primary-soft, #eef2ff);
+  color: var(--zc-primary-soft-fg, #3730a3);
+  border: 1px solid var(--zc-primary-ring, #c7d2fe);
+  user-select: none;
+}
+
+.dg-col-handle {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dg-span-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.dg-span-btn {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: 1px solid var(--zc-border, #cbd5e1);
+  background: var(--zc-surface, #ffffff);
+  color: var(--zc-fg, #0f172a);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.dg-span-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dg-span-value {
+  font-family: monospace;
+  font-size: 11px;
+  min-width: 34px;
+  text-align: center;
+}
