@@ -1,6 +1,6 @@
 {
   "name": "@kherajsuthar/dynamic-grid",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "author": "Kheraj Suthar",
   "description": "Headless, drag-and-drop, persistent 12-column dynamic grid layout system (GridContainer, GridRow, GridColumn) for React, Next.js, and Electron",
