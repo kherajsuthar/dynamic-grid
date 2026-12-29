@@ -148,6 +148,10 @@ export function GridContainer({
   defaultLayout,
   onLayoutChange,
   editable = false,
+  allowRowDrag = true,
+  allowColumnResize = true,
+  showEditHandles = true,
+  persistLayout = true,
   liveSlide = true,
   columns = 12,
   gap = 16,
@@ -182,21 +186,35 @@ export function GridContainer({
   const dragStateRef = useRef<GridDragState | null>(null);
   dragStateRef.current = dragState;
 
-  // Hydrate persisted layout from layoutKey on client without SSR mismatch
-  useEffect(() => {
-    if (!layoutKey || controlledLayout) return;
-    const raw = storage.getItem(layoutKey);
-    if (!raw) {
-      setInternalLayout(baseLayout);
+  const baseStructureKey = useMemo(
+    () =>
+      baseLayout.rows
+        .map((r) => `${r.id}:${r.columns.map((c) => `${c.id}@${c.span}`).join(",")}`)
+        .join("|"),
+    [baseLayout]
+  );
+  const baseLayoutRef = useRef(baseLayout);
+  baseLayoutRef.current = baseLayout;
+
+  // Hydrate persisted layout from layoutKey before paint, only when layoutKey or structure changes
+  const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+  useIsoLayoutEffect(() => {
+    if (controlledLayout) return;
+    const currentBase = baseLayoutRef.current;
+    if (!persistLayout || !layoutKey) {
+      const nextCode = serializeLayout(currentBase);
+      setInternalLayout((prev) => (serializeLayout(prev) === nextCode ? prev : currentBase));
       return;
     }
-    const parsed = deserializeLayout(raw);
-    if (parsed) {
-      setInternalLayout(reconcileLayout(parsed, baseLayout));
-    } else {
-      setInternalLayout(baseLayout);
-    }
-  }, [layoutKey, controlledLayout, storage, baseLayout]);
+    const raw = storage.getItem(layoutKey);
+    const next = (() => {
+      if (!raw) return currentBase;
+      const parsed = deserializeLayout(raw);
+      return parsed ? reconcileLayout(parsed, currentBase) : currentBase;
+    })();
+    const nextCode = serializeLayout(next);
+    setInternalLayout((prev) => (serializeLayout(prev) === nextCode ? prev : next));
+  }, [layoutKey, controlledLayout, persistLayout, storage, baseStructureKey]);
 
   const activeLayout = controlledLayout ?? internalLayout;
   const layoutCode = useMemo(() => serializeLayout(activeLayout), [activeLayout]);
@@ -249,7 +267,7 @@ export function GridContainer({
     });
 
     prevRectsRef.current = nextRects;
-  }, [activeLayout, liveSlide]);
+  }, [layoutCode, liveSlide]);
 
   const commitLayout = useCallback(
     (next: GridLayoutSchema) => {
@@ -257,12 +275,12 @@ export function GridContainer({
         setInternalLayout(next);
       }
       const code = serializeLayout(next);
-      if (layoutKey) {
+      if (persistLayout && layoutKey) {
         storage.setItem(layoutKey, code);
       }
       onLayoutChange?.(next, code);
     },
-    [controlledLayout, layoutKey, storage, onLayoutChange]
+    [controlledLayout, persistLayout, layoutKey, storage, onLayoutChange]
   );
 
   const moveRow = useCallback(
@@ -360,8 +378,8 @@ export function GridContainer({
       <div
         ref={containerRef}
         className={`dg-container ${editable ? "dg-editable" : ""} ${
-          liveSlide ? "dg-live-slide" : ""
-        } ${className}`}
+          editable && !showEditHandles ? "dg-no-handles" : ""
+        } ${liveSlide ? "dg-live-slide" : ""} ${className}`}
         style={{
           ["--dg-cols" as string]: columns,
           ["--dg-gap" as string]: toCssSize(gap),
@@ -430,7 +448,7 @@ export function GridContainer({
                 clearDrag(false);
               }}
             >
-              {editable && (
+              {editable && allowRowDrag && showEditHandles && (
                 <div
                   className="dg-row-bar"
                   draggable
@@ -540,38 +558,40 @@ export function GridContainer({
                         ...colProps?.style,
                       }}
                     >
-                      {editable && (
+                      {editable && showEditHandles && (
                         <div className="dg-col-controls">
                           <span className="dg-col-handle" title="Drag column to move">
                             ⋮⋮ {col.id}
                           </span>
-                          <div className="dg-span-controls">
-                            <button
-                              type="button"
-                              className="dg-span-btn"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                updateColumnSpan(col.id, col.span - 1);
-                              }}
-                              disabled={col.span <= 1}
-                              title="Decrease column span"
-                            >
-                              −
-                            </button>
-                            <span className="dg-span-value">{col.span}/{columns}</span>
-                            <button
-                              type="button"
-                              className="dg-span-btn"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                updateColumnSpan(col.id, col.span + 1);
-                              }}
-                              disabled={col.span >= columns}
-                              title="Increase column span"
-                            >
-                              +
-                            </button>
-                          </div>
+                          {allowColumnResize && (
+                            <div className="dg-span-controls">
+                              <button
+                                type="button"
+                                className="dg-span-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateColumnSpan(col.id, col.span - 1);
+                                }}
+                                disabled={col.span <= 1}
+                                title="Decrease column span"
+                              >
+                                −
+                              </button>
+                              <span className="dg-span-value">{col.span}/{columns}</span>
+                              <button
+                                type="button"
+                                className="dg-span-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateColumnSpan(col.id, col.span + 1);
+                                }}
+                                disabled={col.span >= columns}
+                                title="Increase column span"
+                              >
+                                +
+                              </button>
+                            </div>
+                          )}
                         </div>
                       )}
 

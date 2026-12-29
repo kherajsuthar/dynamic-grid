@@ -63,6 +63,11 @@
   outline: 1px dashed var(--zc-border, #cbd5e1);
 }
 
+.dg-editable.dg-no-handles .dg-row-wrapper {
+  padding: 0;
+  outline: none;
+}
+
 .dg-editable .dg-col {
   cursor: grab;
   border-radius: 10px;

@@ -45,6 +45,14 @@ export interface GridContainerProps {
   onLayoutChange?: (layout: GridLayoutSchema, serializedKey: string) => void;
   /** Enable drag-and-drop reordering & resizing @default false */
   editable?: boolean;
+  /** Allow dragging rows to reorder @default true */
+  allowRowDrag?: boolean;
+  /** Allow resizing column spans @default true */
+  allowColumnResize?: boolean;
+  /** Show row/column edit handles and dashed outlines when editable @default true */
+  showEditHandles?: boolean;
+  /** Persist layout to storage when layoutKey is provided @default true */
+  persistLayout?: boolean;
   /** Slide/re-align items live while dragging over targets @default true */
   liveSlide?: boolean;
   /** Total grid columns per row @default 12 */
