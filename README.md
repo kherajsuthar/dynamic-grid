@@ -4,7 +4,7 @@ Headless, drag-and-drop, persistent 12-column dynamic grid layout system (`GridC
 
 This package provides **pure grid structure only** (no UI opinions) — render any components inside `GridColumn`, drag rows or columns to re-align them, resize column spans, and persist/restore the layout automatically using a `layoutKey`.
 
-![@kherajsuthar/dynamic-grid Preview](./assets/preview.jpg)
+![@kherajsuthar/dynamic-grid Preview](https://cdn.jsdelivr.net/npm/@kherajsuthar/dynamic-grid/assets/preview.jpg)
 
 ## Installation
 
